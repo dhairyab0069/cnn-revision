@@ -43,6 +43,19 @@ def build():
                         x_test=t_imgs[te], y_test=t_labs[te])
 
 
+def load_mnist_full(n_val=10000, seed=SEED):
+    """All of MNIST: (train, validation, test) = 50,000 / 10,000 / 10,000 images with the default n_val.
+
+    Train and validation are a random split of the official 60,000-image training file (no overlap);
+    test is the official 10,000-image test file. Same layout as load_mnist().
+    """
+    imgs, labs, t_imgs, t_labs = (_read(n) for n in FILES)
+    order = np.random.default_rng(seed).permutation(len(imgs))
+    va, tr = order[:n_val], order[n_val:]
+    f = lambda x: (x.astype(np.float32) / 255.0)[..., None]
+    return (f(imgs[tr]), labs[tr]), (f(imgs[va]), labs[va]), (f(t_imgs), t_labs)
+
+
 def load_mnist():
     path = DATA / "mnist_subset.npz"
     if not path.exists():
