@@ -84,6 +84,10 @@ python3 final_test.py   # about 6 minutes
 
 `data.py` takes 1,000 training and 200 validation images from the 60,000-image MNIST training file, and 500 test images from the separate 10,000-image test file. The seed is fixed, so the subsets are the same every time. The test split is not used by the training run.
 
+## Picture credit
+
+`input.jpeg` is a photo of a cat that I found online. I ran a Google reverse image search and could not find the original author or source, and to my knowledge it is not AI-generated. It is only used here as a small test picture for the edge-detection step. If you are the owner and want it removed or credited, please open an issue and I will do that.
+
 ## PyTorch version
 
 `pytorch/` holds the same network written with PyTorch (`nn.Conv2d`, `nn.MaxPool2d`, `nn.Linear`, plain SGD, `F.cross_entropy`), trained on the same data split. Its tests check that, given the same starting weights, it gives the same logits and gradients as `cnn.py` and stays with it over 50 SGD steps. The two layouts differ (kernel axis order, and the order in which the pooled map is flattened), and `load_numpy_params` in `pytorch/model.py` handles that.
