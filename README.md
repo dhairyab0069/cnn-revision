@@ -105,7 +105,11 @@ Choosing the batch size from validation accuracy: batch size 1 reached 91.0% and
 
 Of the 50 mistakes, 14 were digits predicted as 8. The confusion matrix is in `pytorch/test_result.json`.
 
-This is higher than the NumPy network's 85.4%. The two compute the same thing from the same weights (that is what the tests check), but they were not started from the same weights here, because PyTorch uses its own random initialization. So the gap is partly the starting point and partly noise, and it is not a claim that PyTorch trains better. The 5 mistakes' difference is about the size of the uncertainty on a 500-image test split.
+This is higher than the NumPy network's 85.4%, and a matched run shows why. `pytorch/matched_run.py` starts the PyTorch network from the NumPy network's starting weights and uses the same split, batch size 1, learning rate, epochs and image order, in float64. Every training loss, validation loss and validation accuracy for the 10 epochs agrees with the NumPy run to within 1e-15, and the test score is the same (loss 0.659354, accuracy 85.4%). So the two networks compute the same thing, and the 90.0% against 85.4% above comes entirely from PyTorch's own random starting weights, which happened to train better on this small split. It is not a claim that PyTorch trains better, and a different seed could reverse the gap.
+
+```bash
+python3 pytorch/matched_run.py    # about 5 seconds
+```
 
 It trains in about 3 seconds against several minutes for the NumPy loops, because the convolution runs in compiled code instead of Python loops.
 
@@ -121,5 +125,4 @@ python3 -m pytest -q    # 34 tests: 19 for the NumPy network, 15 for the PyTorch
 - A bias term in the conv layer, and proper weight initialization
 - Regularization (dropout or weight decay) for the overfitting above
 - A faster convolution (im2col) in place of the Python loops
-- Start the PyTorch run from the NumPy starting weights, to compare the two training curves directly
 - `main()` (the Sobel step) is no longer called from anywhere

@@ -9,6 +9,8 @@ The code was written and tested by hand. An AI assistant helped tidy this README
 - `model.py`: the network, plus `load_numpy_params`, which copies the NumPy network's weights into it
 - `train.py`: loads the same MNIST subset and trains (batch size 32 by default)
 - `score_on_test_split.py`: trains with batch size 1 and scores the test split once
+- `matched_run.py`: starts PyTorch from the NumPy weights and compares the whole run with NumPy's (they agree to 1e-15)
+- `matched_run_result.json`: the numbers from that comparison
 - `test_pytorch.py`: tests, including that the same weights give the same logits and gradients as `../cnn.py`
 - `compare.py`: an empty stub; the tests already cover the comparison
 - `test_result.json`: the test score and confusion matrix
