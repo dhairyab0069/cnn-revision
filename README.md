@@ -16,7 +16,7 @@ The network is conv (3×3, 4 filters, padding 1) → ReLU → 2×2 max-pool → 
 
 - `cnn.py`: the layers, their backward passes, `train_step`, `evaluate`, `train`, and a short training run
 - `data.py`: downloads MNIST and saves a small train, validation and test subset
-- `test_cnn.py`: 18 tests (shapes, layer values, gradient checks, overfitting one example)
+- `test_cnn.py`: 19 tests (shapes, layer values, gradient checks, overfitting one example)
 - `make_figures.py`: trains the 10-epoch run and draws the two figures into `images/`
 - `final_test.py`: trains the same run and scores it once on the test split
 - `images/`: `training_curves.png`, `sobel.png`, `history.json` (the numbers behind the curves) and `test_result.json` (test score and confusion matrix)
@@ -44,12 +44,12 @@ python3 cnn.py
 It prints the training loss, validation loss and validation accuracy for each epoch:
 
 ```
-Epoch 1/3 - Loss: 2.3068 - Val Loss: 2.3056 - Val Accuracy: 0.0800
-Epoch 2/3 - Loss: 2.2813 - Val Loss: 2.2498 - Val Accuracy: 0.1600
-Epoch 3/3 - Loss: 1.9025 - Val Loss: 1.3269 - Val Accuracy: 0.5400
+Epoch 1/3 - Loss: 2.2668 - Val Loss: 1.9823 - Val Accuracy: 0.2200
+Epoch 2/3 - Loss: 1.4400 - Val Loss: 0.8153 - Val Accuracy: 0.7500
+Epoch 3/3 - Loss: 0.8446 - Val Loss: 0.7611 - Val Accuracy: 0.7700
 ```
 
-To train longer, change `n_train`, `n_val` and `epochs` at the bottom of `cnn.py`. With 1,000 training images, 200 validation images, 10 epochs and a learning rate of 0.02, validation accuracy settled around 85 to 88% (one run), and validation loss stopped improving after about epoch 4 while training loss kept falling, which is early overfitting.
+To train longer, change `n_train`, `n_val` and `epochs` at the bottom of `cnn.py`. With 1,000 training images, 200 validation images, 10 epochs and a learning rate of 0.02, validation accuracy settled around 80 to 85% (one run, and noisy because the split is only 200 images). Validation loss was lowest at epoch 3 and rose to 0.85 by epoch 10 while training loss kept falling to 0.11, which is overfitting.
 
 ![Training and validation loss, and validation accuracy, over 10 epochs](images/training_curves.png)
 
@@ -62,12 +62,14 @@ python3 make_figures.py --reuse   # redraw from images/history.json without trai
 
 ### Test result
 
-Scored once on the 500-image test split with the 10-epoch model above (settings fixed before the test split was looked at, trained again by `final_test.py`):
+Scored on the 500-image test split with the 10-epoch model above (settings fixed before the test split was looked at, trained again by `final_test.py`):
 
-- *Test accuracy:* 85.2% (426 of 500 correct), with a 95% interval of about 82 to 88% for this sample size
-- *Test loss:* 0.559
+- *Test accuracy:* 85.4% (427 of 500 correct), with a 95% interval of about 82 to 88% for this sample size
+- *Test loss:* 0.659
 
-Of the 74 mistakes, 25 were digits predicted as 8, the most common confusion. The full confusion matrix is in `images/test_result.json`. Validation accuracy was 87.5% at epoch 10, so the two agree within the noise of a 200-image and a 500-image split.
+Of the 73 mistakes, 30 were digits predicted as 8, the most common confusion. The full confusion matrix is in `images/test_result.json`. Validation accuracy was 82.5% at epoch 10 and the test accuracy is 85.4%, which agree within the noise of a 200-image and a 500-image split.
+
+The test split was scored twice. The first score (85.2%) came from a version of `max_pool_backward` that gave the gradient to every tied value in a window instead of one, which affects MNIST because many pixels are saturated. I fixed that bug without changing any settings and scored again. The number above is from the fixed code.
 
 ```bash
 python3 final_test.py   # about 6 minutes

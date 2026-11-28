@@ -141,9 +141,9 @@ def max_pool_backward(dout, x, pool_size=2, stride=2):
         for col in range(out_w):
             for c in range(C):
                 patch = x[row * stride:row * stride + pool_size, col * stride:col * stride + pool_size, c]
-                max_val = np.max(patch)
-                mask = (patch == max_val)
-                dX[row * stride:row * stride + pool_size, col * stride:col * stride + pool_size, c] += dout[row, col, c] * mask
+                # only one position gets the gradient, even if several tie for the max (first one wins, like PyTorch)
+                r, q = np.unravel_index(np.argmax(patch), patch.shape)
+                dX[row * stride + r, col * stride + q, c] += dout[row, col, c]
 
     return dX
 

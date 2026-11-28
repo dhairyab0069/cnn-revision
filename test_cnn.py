@@ -39,6 +39,12 @@ def test_flatten_size():
     assert cnn.flatten(np.zeros((3, 3, 4))).shape == (36,)
 
 
+def test_max_pool_backward_with_ties_passes_the_gradient_once():
+    x = np.ones((2, 2, 1))                                    # all four values tie for the max
+    dx = cnn.max_pool_backward(np.array([[[3.0]]]), x)
+    assert dx.sum() == 3.0 and (dx != 0).sum() == 1
+
+
 # ---- layers ----------------------------------------------------------------
 def test_relu():
     assert cnn.relu(np.array([-3.0, 0.0, 2.0])).tolist() == [0.0, 0.0, 2.0]
