@@ -86,7 +86,7 @@ python3 final_test.py   # about 6 minutes
 
 ## Picture credit
 
-`input.jpeg` is a photo of a cat that I found online. I ran a Google reverse image search and could not find the original author or source, and to my knowledge it is not AI-generated. It is only used here as a small test picture for the edge-detection step. If you are the owner and want it removed or credited, please open an issue and I will do that.
+`input.jpeg` is an AI-generated picture of a cat that I found online. I don't know which tool made it or who made it: a Google reverse image search found no original source or author. It is only used here as a small test picture for the edge-detection step. If you made it and want it removed or credited, please open an issue and I will do that.
 
 ## PyTorch version
 
