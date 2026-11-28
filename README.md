@@ -30,7 +30,7 @@ python3 -m pip install numpy pillow pytest
 
 ## Usage
 
-Train on 200 images for 3 epochs (about 20 seconds). The first run downloads MNIST into `data/`.
+Train on 200 images for 3 epochs (about 20 seconds). The saved MNIST subset is in `data/mnist_subset.npz`; if it is missing, `data.py` downloads MNIST and rebuilds it.
 
 ```bash
 python3 cnn.py
