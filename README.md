@@ -1,0 +1,67 @@
+# CNN revision
+
+A small convolutional neural network written from scratch in NumPy, with its own backpropagation, trained on a subset of MNIST. Built to revise how a CNN works, one layer at a time.
+
+## About
+
+I wrote each piece by hand and checked it before moving on: convolution, ReLU, max-pooling, flatten, a dense layer, softmax and cross-entropy, then the backward pass through every layer and a training loop. The gradients are checked against numerical gradients, and the network can overfit a single example, which is how I know the backward pass is right.
+
+It starts from a Sobel edge detector (`main()` in `cnn.py`), which is one convolution with a hand-picked kernel. The network replaces the hand-picked kernels with learned ones.
+
+The network is conv (3×3, 4 filters, padding 1) → ReLU → 2×2 max-pool → flatten → dense (784 → 10) → softmax. It updates the weights one image at a time and uses no batches, so it is slow and only meant for learning.
+
+## What is in the folder
+
+- `cnn.py`: the layers, their backward passes, `train_step`, `evaluate`, `train`, and a short training run
+- `data.py`: downloads MNIST and saves a small train, validation and test subset
+- `test_cnn.py`: 18 tests (shapes, layer values, gradient checks, overfitting one example)
+- `pytest.ini`: turns off a pytest plugin that clashes with my conda install
+- `input.jpeg`, `edges.png`, `edges_dir.png`: the picture and the Sobel results from the first step
+
+## Getting started
+
+Needs Python 3 with NumPy and Pillow (I used Python 3.13, NumPy 2.5, Pillow 11.3), plus pytest to run the tests.
+
+```bash
+git clone https://github.com/dhairyab0069/cnn-revision.git
+cd cnn-revision
+python3 -m pip install numpy pillow pytest
+```
+
+## Usage
+
+Train on 200 images for 3 epochs (about 20 seconds). The first run downloads MNIST into `data/`.
+
+```bash
+python3 cnn.py
+```
+
+It prints the training loss, validation loss and validation accuracy for each epoch:
+
+```
+Epoch 1/3 - Loss: 2.3068 - Val Loss: 2.3056 - Val Accuracy: 0.0800
+Epoch 2/3 - Loss: 2.2813 - Val Loss: 2.2498 - Val Accuracy: 0.1600
+Epoch 3/3 - Loss: 1.9025 - Val Loss: 1.3269 - Val Accuracy: 0.5400
+```
+
+To train longer, change `n_train`, `n_val` and `epochs` at the bottom of `cnn.py`. With 1,000 training images, 200 validation images, 10 epochs and a learning rate of 0.02, validation accuracy settled around 85 to 88% (one run), and validation loss stopped improving after about epoch 4 while training loss kept falling, which is early overfitting.
+
+### Data
+
+`data.py` takes 1,000 training and 200 validation images from the 60,000-image MNIST training file, and 500 test images from the separate 10,000-image test file. The seed is fixed, so the subsets are the same every time. The test split is not used by the training run.
+
+## Tests
+
+```bash
+python3 -m pytest -q
+```
+
+## What is next
+
+- Report the test-set accuracy once, at the end
+- Mini-batches and an optimizer such as momentum or Adam
+- A bias term in the conv layer, and proper weight initialization
+- Regularization (dropout or weight decay) for the overfitting above
+- A faster convolution (im2col) in place of the Python loops
+- Compare the same network against PyTorch
+- `main()` (the Sobel step) is no longer called from anywhere
