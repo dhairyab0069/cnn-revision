@@ -1,6 +1,6 @@
 # CNN revision
 
-A small convolutional neural network written from scratch in NumPy, with its own backpropagation, trained on a subset of MNIST. Built to revise how a CNN works, one layer at a time.
+A small convolutional neural network written from scratch in NumPy, with its own backpropagation, trained on a subset of MNIST. Built to brush my basics on how a CNN works, one layer at a time.
 
 ## About
 
