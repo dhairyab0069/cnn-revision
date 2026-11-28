@@ -248,6 +248,8 @@ def shape_tests():
 
 
 if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, str(HERE.parent))      # the project folder, where data.py lives
     from data import load_mnist
 
     (x_tr, y_tr), (x_va, y_va), (x_te, y_te) = load_mnist()

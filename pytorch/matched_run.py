@@ -2,12 +2,12 @@
 
     python3 pytorch/matched_run.py
 
-Everything is matched to the NumPy run in make_figures.py / final_test.py: the same starting weights
+Everything is matched to the NumPy run in numpy_cnn/make_figures.py and final_test.py: the same starting weights
 (NumPy rng seed 0), the same 1,000 / 200 / 500 split, batch size 1, plain SGD with learning rate 0.02,
 10 epochs, and the same image order each epoch. It uses float64 like NumPy, so any difference left over
 is rounding, not a different starting point.
 
-Compares against images/history.json (NumPy per-epoch numbers) and images/test_result.json (NumPy test score).
+Compares against numpy_cnn/images/history.json (NumPy per-epoch numbers) and numpy_cnn/images/test_result.json (NumPy test score).
 The test split is scored here once more for this matched model; the settings were not changed.
 """
 import json
@@ -44,7 +44,7 @@ if __name__ == "__main__":
     x_va, y_va = to_tensor(x_va[:N_VAL]), torch.as_tensor(y_va[:N_VAL]).long()
     x_te, y_te = to_tensor(x_te), torch.as_tensor(y_te).long()
 
-    # the NumPy network's starting weights: same draws as make_figures.py
+    # the NumPy network's starting weights: same draws as numpy_cnn/make_figures.py
     rng = np.random.default_rng(SEED)
     start = {"kernels": rng.standard_normal((3, 3, 1, 4)) * 0.1,
              "W": rng.standard_normal((14 * 14 * 4, 10)) * 0.1,
@@ -66,7 +66,7 @@ if __name__ == "__main__":
         val_loss, val_acc = evaluate(model, x_va, y_va)
         ours.append((total / N_TRAIN, val_loss, val_acc))
 
-    numpy_history = json.loads((HERE.parent / "images" / "history.json").read_text())["history"]
+    numpy_history = json.loads((HERE.parent / "numpy_cnn" / "images" / "history.json").read_text())["history"]
     print("epoch |   train loss (NumPy / PyTorch) |     val loss (NumPy / PyTorch) | val acc (NumPy / PyTorch)")
     for e, (a, b) in enumerate(zip(numpy_history, ours), 1):
         print(f"{e:5d} |   {a[0]:.6f} / {b[0]:.6f}       |   {a[1]:.6f} / {b[1]:.6f}       |   {a[2]:.4f} / {b[2]:.4f}")
@@ -74,7 +74,7 @@ if __name__ == "__main__":
     print(f"\nlargest difference in any number above: {worst:.2e}")
 
     test_loss, test_acc = evaluate(model, x_te, y_te)
-    numpy_test = json.loads((HERE.parent / "images" / "test_result.json").read_text())
+    numpy_test = json.loads((HERE.parent / "numpy_cnn" / "images" / "test_result.json").read_text())
     print(f"test: NumPy loss {numpy_test['test_loss']:.6f} accuracy {numpy_test['test_accuracy']:.4f}"
           f"   PyTorch loss {test_loss:.6f} accuracy {test_acc:.4f}")
 

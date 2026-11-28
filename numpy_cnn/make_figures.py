@@ -1,13 +1,14 @@
 """Make the figures used in the README.
 
-    python3 make_figures.py            # trains the 10-epoch run (about 6 minutes), saves both figures
-    python3 make_figures.py --reuse    # skip training, redraw from images/history.json
+    python3 numpy_cnn/make_figures.py            # trains the 10-epoch run (about 6 minutes), saves both figures
+    python3 numpy_cnn/make_figures.py --reuse    # skip training, redraw from images/history.json
 
 Writes images/training_curves.png, images/sobel.png and images/history.json.
 Needs matplotlib in addition to numpy and pillow.
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -16,6 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # the project folder, where data.py lives
 import cnn
 from data import load_mnist
 

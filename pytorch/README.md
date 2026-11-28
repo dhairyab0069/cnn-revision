@@ -1,6 +1,6 @@
 # PyTorch version
 
-The same network as `../cnn.py`, written with PyTorch: conv (3×3, 4 filters, padding 1) → ReLU → 2×2 max-pool → flatten → dense (784 → 10). The softmax is inside the loss, so the model returns logits.
+The same network as `../numpy_cnn/cnn.py`, written with PyTorch: conv (3×3, 4 filters, padding 1) → ReLU → 2×2 max-pool → flatten → dense (784 → 10). The softmax is inside the loss, so the model returns logits.
 
 The code was written and tested by hand. An AI assistant helped tidy this README and understand mistakes and bugs when runs failed.
 
@@ -11,8 +11,11 @@ The code was written and tested by hand. An AI assistant helped tidy this README
 - `score_on_test_split.py`: trains with batch size 1 and scores the test split once
 - `matched_run.py`: starts PyTorch from the NumPy weights and compares the whole run with NumPy's (they agree to 1e-15)
 - `matched_run_result.json`: the numbers from that comparison
-- `test_pytorch.py`: tests, including that the same weights give the same logits and gradients as `../cnn.py`
-- `compare.py`: an empty stub; the tests already cover the comparison
+- `test_pytorch.py`: tests, including that the same weights give the same logits and gradients as `../numpy_cnn/cnn.py`
+- `compare.py`: a step-by-step comparison with the NumPy network (logits and gradients done; the 200-step run is still a TODO, and `matched_run.py` and the tests already cover it)
+- `larger_run.py`: trains on all of MNIST (50,000 / 10,000 / 10,000) and reports precision, recall and F1
+- `metrics.py`, `test_metrics.py`: the confusion matrix, precision, recall and F1, and their tests
+- `larger_run_result.json`: the results of the last full larger run
 - `test_result.json`: the test score and confusion matrix
 
 ## Run
@@ -22,6 +25,7 @@ From the project folder:
 ```bash
 python3 pytorch/train.py
 python3 pytorch/score_on_test_split.py
+python3 pytorch/larger_run.py --epochs 30 --lr 0.05
 python3 -m pytest -q
 ```
 

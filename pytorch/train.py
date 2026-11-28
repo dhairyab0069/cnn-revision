@@ -1,4 +1,4 @@
-"""Train the PyTorch network on the same MNIST subset as ../cnn.py.
+"""Train the PyTorch network on the same MNIST subset as ../numpy_cnn/cnn.py.
 
     python3 pytorch/train.py
 """

@@ -1,4 +1,4 @@
-"""The same network as ../cnn.py, written in PyTorch.
+"""The same network as ../numpy_cnn/cnn.py, written in PyTorch.
 
 conv (3x3, 4 filters, padding 1) -> ReLU -> 2x2 max-pool -> flatten -> dense (784 -> 10)
 """

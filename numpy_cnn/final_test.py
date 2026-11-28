@@ -1,16 +1,19 @@
 """Train the documented 10-epoch run, then score it once on the test split.
 
-    python3 final_test.py     # about 6 minutes; writes images/test_result.json
+    python3 numpy_cnn/final_test.py     # about 6 minutes; writes images/test_result.json
 
 The settings are the ones in make_figures.py and were fixed before the test split was looked at.
 Run it once for the number you report. Changing settings after seeing this score makes it a
 validation score, not a test score.
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # the project folder, where data.py lives
 import cnn
 from data import load_mnist
 from make_figures import N_TRAIN, N_VAL, EPOCHS, LR, SEED

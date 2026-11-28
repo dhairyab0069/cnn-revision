@@ -1,4 +1,4 @@
-"""Check the PyTorch network against the NumPy one in ../cnn.py.
+"""Check the PyTorch network against the NumPy one in ../numpy_cnn/cnn.py.
 
     python3 pytorch/compare.py
 
@@ -10,7 +10,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))                  # data.py
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "numpy_cnn"))    # cnn.py
 import cnn
 from data import load_mnist
 from model import SmallCNN, load_numpy_params
