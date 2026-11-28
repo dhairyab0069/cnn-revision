@@ -8,6 +8,8 @@ I wrote each piece by hand and checked it before moving on: convolution, ReLU, m
 
 It starts from a Sobel edge detector (`main()` in `cnn.py`), which is one convolution with a hand-picked kernel. The network replaces the hand-picked kernels with learned ones.
 
+![The input photo, the Sobel edge strength and the Sobel edge direction side by side](images/sobel.png)
+
 The network is conv (3×3, 4 filters, padding 1) → ReLU → 2×2 max-pool → flatten → dense (784 → 10) → softmax. It updates the weights one image at a time and uses no batches, so it is slow and only meant for learning.
 
 ## What is in the folder
@@ -15,17 +17,19 @@ The network is conv (3×3, 4 filters, padding 1) → ReLU → 2×2 max-pool → 
 - `cnn.py`: the layers, their backward passes, `train_step`, `evaluate`, `train`, and a short training run
 - `data.py`: downloads MNIST and saves a small train, validation and test subset
 - `test_cnn.py`: 18 tests (shapes, layer values, gradient checks, overfitting one example)
+- `make_figures.py`: trains the 10-epoch run and draws the two figures into `images/`
+- `images/`: `training_curves.png`, `sobel.png` and `history.json` (the numbers behind the curves)
 - `pytest.ini`: turns off a pytest plugin that clashes with my conda install
 - `input.jpeg`, `edges.png`, `edges_dir.png`: the picture and the Sobel results from the first step
 
 ## Getting started
 
-Needs Python 3 with NumPy and Pillow (I used Python 3.13, NumPy 2.5, Pillow 11.3), plus pytest to run the tests.
+Needs Python 3 with NumPy and Pillow (I used Python 3.13, NumPy 2.5, Pillow 11.3), plus pytest to run the tests and matplotlib to redraw the figures.
 
 ```bash
 git clone https://github.com/dhairyab0069/cnn-revision.git
 cd cnn-revision
-python3 -m pip install numpy pillow pytest
+python3 -m pip install numpy pillow pytest matplotlib
 ```
 
 ## Usage
@@ -45,6 +49,15 @@ Epoch 3/3 - Loss: 1.9025 - Val Loss: 1.3269 - Val Accuracy: 0.5400
 ```
 
 To train longer, change `n_train`, `n_val` and `epochs` at the bottom of `cnn.py`. With 1,000 training images, 200 validation images, 10 epochs and a learning rate of 0.02, validation accuracy settled around 85 to 88% (one run), and validation loss stopped improving after about epoch 4 while training loss kept falling, which is early overfitting.
+
+![Training and validation loss, and validation accuracy, over 10 epochs](images/training_curves.png)
+
+To redo the run and the figures (about 6 minutes, and the numbers come out the same because the seeds are fixed):
+
+```bash
+python3 make_figures.py
+python3 make_figures.py --reuse   # redraw from images/history.json without training
+```
 
 ### Data
 
