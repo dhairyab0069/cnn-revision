@@ -188,7 +188,7 @@ def train_step(x, y_true, params, lr=0.01):
 
     # backward
     d_logits = y_pred - y_true
-    d_f, dW, db = dense_backward(d_logits, f, W)
+    d_f, dW, db = dense_backward(d_logits[None], f[None], W)
     d_p1 = d_f.reshape(p1.shape)
     d_a1 = max_pool_backward(d_p1, a1)
     d_z1 = d_a1 * (z1 > 0)
@@ -200,11 +200,64 @@ def train_step(x, y_true, params, lr=0.01):
     params["b"] -= lr * db
 
     return loss
+def evaluate(x_data, y_data, params):
+    kernels, W, b = params["kernels"], params["W"], params["b"]
+    correct = 0
+    total_loss = 0.0
 
-if __name__ == "__main__":
+    for x, y_true in zip(x_data, y_data):
+        z1 = conv_layer(x, kernels, padding=1)
+        a1 = relu(z1)
+        p1 = max_pool(a1)
+        f = flatten(p1)
+        logits = dense(f, W, b)
+        y_pred = softmax(logits)
+        loss = cross_entropy_loss(y_true[None], y_pred[None])
+        total_loss += loss
+        if np.argmax(y_pred) == np.argmax(y_true):
+            correct += 1
+
+    accuracy = correct / len(x_data)
+    avg_loss = total_loss / len(x_data)
+
+    return avg_loss, accuracy
+def train(x_train, y_train, x_val, y_val, params, epochs=10, lr=0.01, seed=0):
+    """y_train / y_val are one-hot, shape (N, 10). Returns one (train loss, val loss, val acc) row per epoch."""
+    rng = np.random.default_rng(seed)
+    history = []
+    for epoch in range(epochs):
+        total_loss = 0.0
+        for i in rng.permutation(len(x_train)):          # new order every epoch
+            total_loss += train_step(x_train[i], y_train[i], params, lr)
+
+        avg_loss = total_loss / len(x_train)
+        val_loss, val_accuracy = evaluate(x_val, y_val, params)
+        history.append((avg_loss, val_loss, val_accuracy))
+
+        print(f"Epoch {epoch + 1}/{epochs} - Loss: {avg_loss:.4f} - Val Loss: {val_loss:.4f} - Val Accuracy: {val_accuracy:.4f}")
+    return history
+
+
+def shape_tests():
     x = np.random.rand(8, 8, 3)
     k = np.random.rand(3, 3, 3, 4)
     print(conv_layer(x, k).shape)                       # (6, 6, 4)
     print(conv_layer(x, k, padding=1).shape)            # (8, 8, 4)
     print(conv_layer(x, k, stride=2, padding=1).shape)  # (4, 4, 4)
     print("params:", k.size)
+
+
+if __name__ == "__main__":
+    from data import load_mnist
+
+    (x_tr, y_tr), (x_va, y_va), (x_te, y_te) = load_mnist()
+    one_hot = lambda labels: np.eye(10)[labels]          # integer labels -> (N, 10)
+
+    n_train, n_val = 200, 100                            # small first, the loops are slow
+    rng = np.random.default_rng(0)
+    params = {
+        "kernels": rng.standard_normal((3, 3, 1, 4)) * 0.1,   # 3x3 filters, 1 input channel, 4 filters
+        "W": rng.standard_normal((14 * 14 * 4, 10)) * 0.1,    # 28x28 -> pad 1 -> pool 2 -> 14x14x4 = 784 values
+        "b": np.zeros(10),
+    }
+    train(x_tr[:n_train], one_hot(y_tr[:n_train]), x_va[:n_val], one_hot(y_va[:n_val]), params, epochs=3, lr=0.02)
