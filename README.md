@@ -18,7 +18,8 @@ The network is conv (3×3, 4 filters, padding 1) → ReLU → 2×2 max-pool → 
 - `data.py`: downloads MNIST and saves a small train, validation and test subset
 - `test_cnn.py`: 18 tests (shapes, layer values, gradient checks, overfitting one example)
 - `make_figures.py`: trains the 10-epoch run and draws the two figures into `images/`
-- `images/`: `training_curves.png`, `sobel.png` and `history.json` (the numbers behind the curves)
+- `final_test.py`: trains the same run and scores it once on the test split
+- `images/`: `training_curves.png`, `sobel.png`, `history.json` (the numbers behind the curves) and `test_result.json` (test score and confusion matrix)
 - `pytest.ini`: turns off a pytest plugin that clashes with my conda install
 - `input.jpeg`, `edges.png`, `edges_dir.png`: the picture and the Sobel results from the first step
 
@@ -59,6 +60,19 @@ python3 make_figures.py
 python3 make_figures.py --reuse   # redraw from images/history.json without training
 ```
 
+### Test result
+
+Scored once on the 500-image test split with the 10-epoch model above (settings fixed before the test split was looked at, trained again by `final_test.py`):
+
+- *Test accuracy:* 85.2% (426 of 500 correct), with a 95% interval of about 82 to 88% for this sample size
+- *Test loss:* 0.559
+
+Of the 74 mistakes, 25 were digits predicted as 8, the most common confusion. The full confusion matrix is in `images/test_result.json`. Validation accuracy was 87.5% at epoch 10, so the two agree within the noise of a 200-image and a 500-image split.
+
+```bash
+python3 final_test.py   # about 6 minutes
+```
+
 ### Data
 
 `data.py` takes 1,000 training and 200 validation images from the 60,000-image MNIST training file, and 500 test images from the separate 10,000-image test file. The seed is fixed, so the subsets are the same every time. The test split is not used by the training run.
@@ -71,7 +85,6 @@ python3 -m pytest -q
 
 ## What is next
 
-- Report the test-set accuracy once, at the end
 - Mini-batches and an optimizer such as momentum or Adam
 - A bias term in the conv layer, and proper weight initialization
 - Regularization (dropout or weight decay) for the overfitting above
